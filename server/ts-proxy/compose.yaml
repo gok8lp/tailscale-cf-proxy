@@ -1,0 +1,18 @@
+# Tailscale icin kapali proxy. Yalniz 127.0.0.1:18888 dinler;
+# disariya Cloudflare Tunnel (tcp://127.0.0.1:18888) ile acilir.
+services:
+  ts-proxy:
+    build: .
+    image: ts-proxy:1
+    container_name: ts-proxy
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
+      - ./filter:/etc/tinyproxy/filter:ro
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp

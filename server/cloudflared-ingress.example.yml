@@ -1,0 +1,7 @@
+# Yerel yonetilen tunel yapilandirmasina eklenecek kural.
+# En alttaki "service: http_status:404" satirindan ONCE olmali.
+ingress:
+  - hostname: tsproxy.ornek.com
+    service: tcp://127.0.0.1:18888
+  # ... diger kurallariniz ...
+  - service: http_status:404

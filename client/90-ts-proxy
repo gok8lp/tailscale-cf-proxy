@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# /etc/NetworkManager/dispatcher.d/90-ts-proxy
+# Ağ değişince Tailscale sunucusuna doğrudan ulaşılıyor mu diye bakar.
+# Ulaşılamıyorsa (okul ağı) tailscaled'i Cloudflare proxy'sine yönlendirir,
+# ulaşılıyorsa (ev, hotspot) proxy'yi kaldırır.
+
+case "$2" in
+    up|connectivity-change|dhcp4-change) ;;
+    *) exit 0 ;;
+esac
+
+DROPIN=/etc/systemd/system/tailscaled.service.d/cf-proxy.conf
+
+dogrudan_aciliyor() {
+    curl -s -o /dev/null --max-time 6 https://controlplane.tailscale.com/
+}
+
+proxy_ac() {
+    [ -f "$DROPIN" ] && return
+    mkdir -p "$(dirname "$DROPIN")"
+    printf '[Service]\nEnvironmentFile=/etc/tailscale-proxy.env\n' > "$DROPIN"
+    systemctl daemon-reload
+    systemctl restart tailscaled
+    logger -t ts-proxy "tailscale engelli, Cloudflare proxy acildi"
+}
+
+proxy_kapat() {
+    [ -f "$DROPIN" ] || return
+    rm -f "$DROPIN"
+    systemctl daemon-reload
+    systemctl restart tailscaled
+    logger -t ts-proxy "tailscale dogrudan aciliyor, proxy kapatildi"
+}
+
+sleep 3
+if dogrudan_aciliyor; then
+    proxy_kapat
+else
+    proxy_ac
+fi

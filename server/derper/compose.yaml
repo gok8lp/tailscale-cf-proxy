@@ -1,0 +1,29 @@
+# Kendi DERP relay'iniz. Doldurun:
+#   DERP_HOST   : derp.ornek.com (sertifikanizin kapsadigi bir ad)
+#   DOCKER0_IP  : `ip -4 a show docker0` (ornek: 172.17.0.1)
+# certs/ icine <DERP_HOST>.crt ve <DERP_HOST>.key koyun (Let's Encrypt
+# fullchain.pem / privkey.pem dosyalarina symlink olabilir).
+services:
+  derper:
+    build: .
+    image: derper:local
+    container_name: derper
+    restart: unless-stopped
+    network_mode: host
+    command: >
+      -hostname DERP_HOST
+      -a DOCKER0_IP:18444
+      -http-port -1
+      -stun=false
+      -certmode manual
+      -certdir /certs
+      -verify-clients
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./certs:/certs:ro
+      - ./data:/var/lib/derper
+      # -verify-clients: yalniz sizin tailnet cihazlariniz kullanabilir
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
+    security_opt:
+      - no-new-privileges:true
+    read_only: true

@@ -1,0 +1,4 @@
+server/derper/certs/
+server/derper/data/
+*.key
+*.pem

@@ -1,0 +1,23 @@
+// Tailscale yonetim paneli > Access controls > politika dosyasinin
+// en ust seviyesine ekleyin. Varsayilan DERP bolgeleri kalir.
+"derpMap": {
+	"Regions": {
+		"900": {
+			"RegionID":   900,
+			"RegionCode": "home",
+			"RegionName": "Home relay",
+			"Nodes": [
+				{
+					"Name":     "900a",
+					"RegionID": 900,
+					"HostName": "derp.ornek.com",
+					"DERPPort": 18444,
+					// STUN yok: UDP'si acik cihazlar bu bolgeyi ana relay secmez.
+					"STUNPort": -1,
+					// Bos birakmayin; yoksa bolge aday sayilmaz.
+					"IPv4":     "DOCKER0_IP",
+				},
+			],
+		},
+	},
+},

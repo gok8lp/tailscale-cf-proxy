@@ -1,0 +1,15 @@
+# Yerel kapi: 127.0.0.1:18888 -> Cloudflare -> sunucudaki proxy.
+# install.sh, PROXY_HOST'u sizin adinizla degistirir.
+[Unit]
+Description=Tailscale icin Cloudflare uzerinden proxy (yerel uc)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/cloudflared --no-autoupdate access tcp --hostname PROXY_HOST --url 127.0.0.1:18888
+Restart=always
+RestartSec=5
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target
